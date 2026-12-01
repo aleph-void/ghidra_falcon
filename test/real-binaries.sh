@@ -32,7 +32,7 @@ for s in "${SAMPLES[@]}"; do
 	python3 "$HERE/real/extract_fuc.py" "$n" "$n.bin" >/dev/null
 	echo "-- $f (falcon:LE:32:$lv)"
 	"$ENVYDIS" -m falcon -V "$var" -i -n <"$n.bin" | sed -n 's/^\([0-9a-f]\{8\}\):.*/\1/p' >"$n.addrs"
-	"$FALCON_SLOTDIS" "$var" 8 "$n.bin" -l "$n.addrs" -b 0 >"$n.env"
+	"$FALCON_SLOTDIS" "$var" 8 "$n.bin" -l "$n.addrs" -b 0 -U >"$n.env"
 	"$HERE/ghidra-script.sh" raw "falcon:LE:32:$lv" "$n.bin" DumpAt.java "$W/$n.addrs" "$W/$n.gh"
 	r=$(python3 "$HERE/compare.py" "$n.gh" "$n.env" "$n.bin" --show 3 >"$n.cmp" && echo ok || echo FAIL)
 	echo "   linear sweep vs envydis: $(head -1 "$n.cmp" | sed 's/^slots //') ($r)"

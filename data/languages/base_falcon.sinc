@@ -147,10 +147,10 @@ define token opcode_byte1 (8)
   subopcode2=(0, 3)
   subopcodeb1_0_2=(0, 2)
   subopcodeb1_0_5=(0, 5)
-  subopcodeb1_0_7=(0, 7)
-  subopcodeL=(0, 6)
+  # bits 8-13 of the f4/f5 forms (envydis masks 0x3ffe/0x3fff: bits 14-15 are free)
+  subopcodeb1_0_4=(0, 4)
+  b1bit5=(5, 5)
   pred1=(0, 2)
-  b1bit3=(3, 3)
   b1hi2=(6, 7)
 ;
 
@@ -162,12 +162,10 @@ define token opcode_byte2 (8)
   bitf8_1=(5,7)
 
   subopcode_crypti=(0,4)
-  b2hi3=(5,7)
 ;
 
 define token opcode_byte4 (8)
   subopcode5=(0, 3)
-  b4hi=(4, 7)
 
   crypt_extra=(0, 1)
   #subopcode_crypt=(2, 7)
@@ -186,12 +184,7 @@ define token crypt_pair (16)
 
   subopcode_crypt=(10,14)
   cpb15=(15,15)
-  cpb3=(3,3)
-  cpb7=(7,7)
-  cpb89=(8,9)
-  cpb3_9=(3,9)
   cpimm8=(0,7)
-  cphi=(8,14)
 ;
 @endif
 
@@ -199,7 +192,8 @@ define token immediate8 (8)
   imm8=(0, 7)
   imm8s=(0, 7) signed
   pred_imm=(0, 2)
-  fimm8=(0, 7)
+  # envydis T(fl): bits 16-20 (mask 0x001f0000); bits 21-23 are free
+  flag5=(0, 4)
   fimm8s=(0, 7) signed
 ;
 
@@ -211,7 +205,6 @@ define token opcode_immediate16 (16)
 
   bitf16_0=(0,4)
   bitf16_1=(5,9)
-  bitf16_hi=(10,15)
 ;
 
 define token opcode_immediate24 (24)

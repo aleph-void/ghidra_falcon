@@ -50,48 +50,48 @@ macro muls(dst, src1, src2) {
 ### Branch instructions start ###
 
 ### Start bra conditional ###
-bra_cc: "p0"             is subopcodeL=0x00                              { c:1 = $(P0_flag); export c; }
-bra_cc: "p1"             is subopcodeL=0x01                              { c:1 = $(P1_flag); export c; }
-bra_cc: "p2"             is subopcodeL=0x02                              { c:1 = $(P2_flag); export c; }
-bra_cc: "p3"             is subopcodeL=0x03                              { c:1 = $(P3_flag); export c; }
-bra_cc: "p4"             is subopcodeL=0x04                              { c:1 = $(P4_flag); export c; }
-bra_cc: "p5"             is subopcodeL=0x05                              { c:1 = $(P5_flag); export c; }
-bra_cc: "p6"             is subopcodeL=0x06                              { c:1 = $(P6_flag); export c; }
-bra_cc: "p7"             is subopcodeL=0x07                              { c:1 = $(P7_flag); export c; }
-bra_cc: "b"              is subopcodeL=0x08                              { c:1 = $(C_flag); export c; }
-bra_cc: "o"              is subopcodeL=0x09                              { c:1 = $(O_flag); export c; }
-bra_cc: "s"              is subopcodeL=0x0a                              { c:1 = $(S_flag); export c; }
-bra_cc: "e"              is subopcodeL=0x0b                              { c:1 = $(Z_flag); export c; }
+bra_cc: "p0"             is subopcodeb1_0_4=0x00                              { c:1 = $(P0_flag); export c; }
+bra_cc: "p1"             is subopcodeb1_0_4=0x01                              { c:1 = $(P1_flag); export c; }
+bra_cc: "p2"             is subopcodeb1_0_4=0x02                              { c:1 = $(P2_flag); export c; }
+bra_cc: "p3"             is subopcodeb1_0_4=0x03                              { c:1 = $(P3_flag); export c; }
+bra_cc: "p4"             is subopcodeb1_0_4=0x04                              { c:1 = $(P4_flag); export c; }
+bra_cc: "p5"             is subopcodeb1_0_4=0x05                              { c:1 = $(P5_flag); export c; }
+bra_cc: "p6"             is subopcodeb1_0_4=0x06                              { c:1 = $(P6_flag); export c; }
+bra_cc: "p7"             is subopcodeb1_0_4=0x07                              { c:1 = $(P7_flag); export c; }
+bra_cc: "b"              is subopcodeb1_0_4=0x08                              { c:1 = $(C_flag); export c; }
+bra_cc: "o"              is subopcodeb1_0_4=0x09                              { c:1 = $(O_flag); export c; }
+bra_cc: "s"              is subopcodeb1_0_4=0x0a                              { c:1 = $(S_flag); export c; }
+bra_cc: "e"              is subopcodeb1_0_4=0x0b                              { c:1 = $(Z_flag); export c; }
 
-bra_cc: "a"              is subopcodeL=0x0c                              { c:1 = !($(C_flag) || $(Z_flag)); export c; }
-bra_cc: "be"             is subopcodeL=0x0d                              { c:1 = $(C_flag) || $(Z_flag); export c; }
-bra_cc:                  is subopcodeL=0x0e                              { c:1 = 1; export c; }
-bra_cc: "not p0"         is subopcodeL=0x10                              { c:1 = !$(P0_flag); export c; }
-bra_cc: "not p1"         is subopcodeL=0x11                              { c:1 = !$(P1_flag); export c; }
-bra_cc: "not p2"         is subopcodeL=0x12                              { c:1 = !$(P2_flag); export c; }
-bra_cc: "not p3"         is subopcodeL=0x13                              { c:1 = !$(P3_flag); export c; }
-bra_cc: "not p4"         is subopcodeL=0x14                              { c:1 = !$(P4_flag); export c; }
-bra_cc: "not p5"         is subopcodeL=0x15                              { c:1 = !$(P5_flag); export c; }
-bra_cc: "not p6"         is subopcodeL=0x16                              { c:1 = !$(P6_flag); export c; }
-bra_cc: "not p7"         is subopcodeL=0x17                              { c:1 = !$(P7_flag); export c; }
-bra_cc: "ae"             is subopcodeL=0x18                              { c:1 = !$(C_flag); export c; }
-bra_cc: "no"             is subopcodeL=0x19                              { c:1 = !$(O_flag); export c; }
-bra_cc: "ns"             is subopcodeL=0x1a                              { c:1 = !$(S_flag); export c; }
-bra_cc: "ne"             is subopcodeL=0x1b                              { c:1 = !$(Z_flag); export c; }
+bra_cc: "a"              is subopcodeb1_0_4=0x0c                              { c:1 = !($(C_flag) || $(Z_flag)); export c; }
+bra_cc: "be"             is subopcodeb1_0_4=0x0d                              { c:1 = $(C_flag) || $(Z_flag); export c; }
+bra_cc:                  is subopcodeb1_0_4=0x0e                              { c:1 = 1; export c; }
+bra_cc: "not p0"         is subopcodeb1_0_4=0x10                              { c:1 = !$(P0_flag); export c; }
+bra_cc: "not p1"         is subopcodeb1_0_4=0x11                              { c:1 = !$(P1_flag); export c; }
+bra_cc: "not p2"         is subopcodeb1_0_4=0x12                              { c:1 = !$(P2_flag); export c; }
+bra_cc: "not p3"         is subopcodeb1_0_4=0x13                              { c:1 = !$(P3_flag); export c; }
+bra_cc: "not p4"         is subopcodeb1_0_4=0x14                              { c:1 = !$(P4_flag); export c; }
+bra_cc: "not p5"         is subopcodeb1_0_4=0x15                              { c:1 = !$(P5_flag); export c; }
+bra_cc: "not p6"         is subopcodeb1_0_4=0x16                              { c:1 = !$(P6_flag); export c; }
+bra_cc: "not p7"         is subopcodeb1_0_4=0x17                              { c:1 = !$(P7_flag); export c; }
+bra_cc: "ae"             is subopcodeb1_0_4=0x18                              { c:1 = !$(C_flag); export c; }
+bra_cc: "no"             is subopcodeb1_0_4=0x19                              { c:1 = !$(O_flag); export c; }
+bra_cc: "ns"             is subopcodeb1_0_4=0x1a                              { c:1 = !$(S_flag); export c; }
+bra_cc: "ne"             is subopcodeb1_0_4=0x1b                              { c:1 = !$(Z_flag); export c; }
 @if defined(SUPPORT_FUC3P)
-bra_cc: "g"              is subopcodeL=0x1c                              { c:1 = !$(Z_flag) && ($(O_flag) == $(S_flag)); export c; }
-bra_cc: "le"             is subopcodeL=0x1d                              { c:1 = $(Z_flag) || ($(O_flag) != $(S_flag)); export c; }
-bra_cc: "l"              is subopcodeL=0x1e                              { c:1 = ($(O_flag) != $(S_flag)); export c; }
-bra_cc: "ge"             is subopcodeL=0x1f                              { c:1 = $(O_flag) == $(S_flag); export c; }
+bra_cc: "g"              is subopcodeb1_0_4=0x1c                              { c:1 = !$(Z_flag) && ($(O_flag) == $(S_flag)); export c; }
+bra_cc: "le"             is subopcodeb1_0_4=0x1d                              { c:1 = $(Z_flag) || ($(O_flag) != $(S_flag)); export c; }
+bra_cc: "l"              is subopcodeb1_0_4=0x1e                              { c:1 = ($(O_flag) != $(S_flag)); export c; }
+bra_cc: "ge"             is subopcodeb1_0_4=0x1f                              { c:1 = $(O_flag) == $(S_flag); export c; }
 @endif
 
 ### End bra conditional ###
 
-:bra bra_cc rel8 is raw_opcode=0xf4; subopcodeb1_0_7 < 0x20 & bra_cc; rel8 {
+:bra bra_cc rel8 is raw_opcode=0xf4; b1bit5=0 & bra_cc; rel8 {
   if (bra_cc) goto rel8;
 }
 
-:bra bra_cc rel16 is raw_opcode=0xf5; subopcodeb1_0_7 < 0x20 & bra_cc; rel16 {
+:bra bra_cc rel16 is raw_opcode=0xf5; b1bit5=0 & bra_cc; rel16 {
   if (bra_cc) goto rel16;
 }
 

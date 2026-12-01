@@ -36,29 +36,44 @@ Requirements: Ghidra (`GHIDRA_INSTALL_DIR`; the suite links this directory in as
 ```
 test/run-tests.sh [workdir]          # compile, decode diff, every-entry test, emulator, faucon.asm
 test/run-tests.sh [workdir] --real   # ... plus nouveau's falcon firmware
+QUICK=1 test/run-tests.sh [workdir]  # the small 2-byte corpus (a few minutes instead of ~8)
 ```
 
 ## Results
 
 ### Decoding vs envydis
 
-`test/gen_corpus.py` writes one instruction per 8-byte slot: every value of the first two bytes
-with four tails (all-zero, all-ones, two random: 262,144 slots) and 50,000 random slots.
+`test/gen_corpus.py` writes one instruction per 8-byte slot, 17,220,432 slots: every value of the
+first three bytes with a random tail (16,777,216; Falcon's opcode, sub-opcode and register fields
+all lie in bytes 0-2), every value of bytes 2-3 behind the crypto command prefixes `f5 3c/7c/bc/fc`
+(262,144; the command is in byte 3), every value of the first two bytes with an all-zero and an
+all-ones tail (131,072), and 50,000 random slots.
 
 | Language | Exact | Semantic | Both invalid | Differences |
 |---|---|---|---|---|
-| v0 | 86,944 | 1,219 | 223,981 | 0 |
-| v3 | 98,476 | 1,256 | 212,412 | 0 |
-| v4 | 98,476 | 3,716 | 209,952 | 0 |
-| v5 | 185,424 | 9,329 | 117,391 | 0 |
-| v6 | 185,424 | 9,329 | 117,391 | 0 |
+| v0 | 4,853,727 | 93,682 | 12,273,023 | 0 |
+| v3 | 5,664,876 | 101,969 | 11,453,587 | 0 |
+| v4 | 5,665,647 | 234,453 | 11,320,332 | 0 |
+| v5 | 10,632,634 | 531,519 | 6,056,279 | 0 |
+| v6 | 10,632,634 | 531,519 | 6,056,279 | 0 |
+
+**Don't-care bits.** envydis decodes an instruction whose bits outside its table masks are set and
+prints them as `[unknown: ...]` after it (`fd 8f 25` is `or $r8 $r15 [unknown: 00 00 20]`, 3 bytes);
+the module decodes these the same way, with the same length, and the differential counts them as
+decoded (`slotdis -U`). Until issue
+[#3](https://github.com/aleph-void/Ghidra-Rare/issues/3) the module pinned such bits to zero and
+the differential counted envydis' `[unknown: ...]` decodes as invalid, so both sides agreed on
+rejecting them; the old 2-byte corpus (`gen_corpus.py --quick`: every value of the first two bytes
+with four tails) also could not reach most of byte 2. On the full corpus the old module rejected
+592,014 v5 slots that envydis decodes, missed four indirect crypto commands (`cirnd`, `cichmod`,
+`cisigcmp`, `cisigclr`) and accepted the `ie2`/`is2` flags on v0 (they are v4+).
 
 "Exact" maps envydis' syntax (`$r0`, blank separators, `add b32`, `$flags`) to the module's
 (`r0`, commas, `add_b32`, `csw`), drops envydis' branch-target label tags and `+0x0` offsets;
 "semantic" additionally canonicalises numbers.
 
 **Every-entry test** (`CoverageCheck.java`): all constructors of every language are reached (v0
-198, v3 223, v4 228, v5 and v6 323).
+196, v3 223, v4 228, v5 and v6 327).
 
 ### Emulator
 
@@ -110,6 +125,10 @@ image (`test/LoaderCheck.java`); no freely licensed NVIDIA bootloader file exist
   for it.
 - Decompiler: memory reads implied by pcodeops are invisible to the decompiler (upstream todo); the
   I/O space being plain volatile memory now removes most such pcodeops.
+- **Undefined opcodes stay invalid.** envydis decodes the opcode values its tables do not define
+  (`OOPS` rows) as `???` with a length, so its linear sweep walks over data; the module leaves them
+  undecoded, as Ghidra expects: flow analysis stops at a bad instruction instead of running
+  through bytes of a guessed length.
 
 ## Unverified
 

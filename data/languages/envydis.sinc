@@ -305,22 +305,22 @@
 #
 # $flags bit operand (envydis T(fl)): p0-p7, c, o, s, z, ie0-ie2, is0-is2, ta; exports the bit number
 attach names [ pred_imm ] [ "p0" "p1" "p2" "p3" "p4" "p5" "p6" "p7" ];
-flagbit: pred_imm is imm8 < 8 & pred_imm & fimm8 { local b:4 = fimm8; export b; }
-flagbit: "c"   is imm8=0x08 { local b:4 = 8; export b; }
-flagbit: "o"   is imm8=0x09 { local b:4 = 9; export b; }
-flagbit: "s"   is imm8=0x0a { local b:4 = 10; export b; }
-flagbit: "z"   is imm8=0x0b { local b:4 = 11; export b; }
-flagbit: "ie0" is imm8=0x10 { local b:4 = 16; export b; }
-flagbit: "ie1" is imm8=0x11 { local b:4 = 17; export b; }
-@if FUC_VERSION != "3"
-flagbit: "ie2" is imm8=0x12 { local b:4 = 18; export b; }
+flagbit: pred_imm is flag5 < 8 & pred_imm { local b:4 = pred_imm; export b; }
+flagbit: "c"   is flag5=0x08 { local b:4 = 8; export b; }
+flagbit: "o"   is flag5=0x09 { local b:4 = 9; export b; }
+flagbit: "s"   is flag5=0x0a { local b:4 = 10; export b; }
+flagbit: "z"   is flag5=0x0b { local b:4 = 11; export b; }
+flagbit: "ie0" is flag5=0x10 { local b:4 = 16; export b; }
+flagbit: "ie1" is flag5=0x11 { local b:4 = 17; export b; }
+@if defined(SUPPORT_FUC4P)
+flagbit: "ie2" is flag5=0x12 { local b:4 = 18; export b; }
 @endif
-flagbit: "is0" is imm8=0x14 { local b:4 = 20; export b; }
-flagbit: "is1" is imm8=0x15 { local b:4 = 21; export b; }
-@if FUC_VERSION != "3"
-flagbit: "is2" is imm8=0x16 { local b:4 = 22; export b; }
+flagbit: "is0" is flag5=0x14 { local b:4 = 20; export b; }
+flagbit: "is1" is flag5=0x15 { local b:4 = 21; export b; }
+@if defined(SUPPORT_FUC4P)
+flagbit: "is2" is flag5=0x16 { local b:4 = 22; export b; }
 @endif
-flagbit: "ta"  is imm8=0x18 { local b:4 = 24; export b; }
+flagbit: "ta"  is flag5=0x18 { local b:4 = 24; export b; }
 
 # mpush rN / mpop rN: push r0..rN in order (rN lowest), pop rN..r0 (fuc5; the order is not documented)
 mpushlist: is reg1=0 { push32(r0); }
@@ -475,7 +475,7 @@ mpoplist: is reg1=15 { pop32(r15); pop32(r14); pop32(r13); pop32(r12); pop32(r11
 
 #	{ 0x000000e3, 0x000000ff, OP4B, N("extrs"), REG2, REG1, BITF16, .fmask = F_FUC3P },
 @if defined(SUPPORT_FUC3P)
-:extrs reg2, reg1, bitf16_0^":"^suffix is raw_opcode=0xe3; reg2 & reg1; bitf16_0 & bitf16_1 & bitf16_hi=0 [ suffix=bitf16_0 + bitf16_1; ] {
+:extrs reg2, reg1, bitf16_0^":"^suffix is raw_opcode=0xe3; reg2 & reg1; bitf16_0 & bitf16_1 [ suffix=bitf16_0 + bitf16_1; ] {
   local bf:4 = bitf16_0 | (bitf16_1 << 5);
   extrs(reg2, reg1, bf);
 }
@@ -492,7 +492,7 @@ mpoplist: is reg1=15 { pop32(r15); pop32(r14); pop32(r13); pop32(r12); pop32(r11
 
 #	{ 0x000000e7, 0x000000ff, OP4B, N("extr"), REG2, REG1, BITF16, .fmask = F_FUC3P },
 @if defined(SUPPORT_FUC3P)
-:extr reg2, reg1, bitf16_0^":"^suffix is raw_opcode=0xe7; reg2 & reg1; bitf16_0 & bitf16_1 & bitf16_hi=0 [ suffix=bitf16_0 + bitf16_1; ] {
+:extr reg2, reg1, bitf16_0^":"^suffix is raw_opcode=0xe7; reg2 & reg1; bitf16_0 & bitf16_1 [ suffix=bitf16_0 + bitf16_1; ] {
   local bf:4 = bitf16_0 | (bitf16_1 << 5);
   extr(reg2, reg1, bf);
 }
@@ -501,7 +501,7 @@ mpoplist: is reg1=15 { pop32(r15); pop32(r14); pop32(r13); pop32(r12); pop32(r11
 
 #	{ 0x000000eb, 0x000000ff, OP4B, N("ins"), REG2, REG1, BITF16, .fmask = F_FUC3P },
 @if defined(SUPPORT_FUC3P)
-:ins reg2, reg1, bitf16_0^":"^suffix is raw_opcode=0xeb; reg2 & reg1; bitf16_0 & bitf16_1 & bitf16_hi=0 [ suffix=bitf16_0 + bitf16_1; ] {
+:ins reg2, reg1, bitf16_0^":"^suffix is raw_opcode=0xeb; reg2 & reg1; bitf16_0 & bitf16_1 [ suffix=bitf16_0 + bitf16_1; ] {
   local bf:4 = bitf16_0 | (bitf16_1 << 5);
   ins(reg2, reg1, bf);
 }
@@ -617,56 +617,56 @@ mpoplist: is reg1=15 { pop32(r15); pop32(r14); pop32(r13); pop32(r12); pop32(r11
 #
 #	{ 0x000000f4, 0x000020fe, T(ol0), N("bra"), T(p), T(bt) },
 #	{ 0x000020f4, 0x00003ffe, T(ol0), N("bra"), T(abt), ENDMARK },
-:bra addr8 is raw_opcode=0xf4; subopcodeb1_0_7=0x20; addr8 {
+:bra addr8 is raw_opcode=0xf4; subopcodeb1_0_5=0x20; addr8 {
   goto addr8;
 }
-:bra addr16 is raw_opcode=0xf5; subopcodeb1_0_7=0x20; addr16 {
+:bra addr16 is raw_opcode=0xf5; subopcodeb1_0_5=0x20; addr16 {
   goto addr16;
 }
 
 #	{ 0x000021f4, 0x00003fff, T(ol0), N("call"), T(ct) },
-:call addr8 is raw_opcode=0xf4; subopcodeb1_0_7=0x21; addr8 {
+:call addr8 is raw_opcode=0xf4; subopcodeb1_0_5=0x21; addr8 {
   push32(&:4 inst_next);
   call addr8;
 }
 
 #	{ 0x000021f5, 0x00003fff, T(ol0), N("call"), T(ct), .fmask = F_FUCOLD },
 @if defined(SUPPORT_FUCOLD)
-:call addr16 is raw_opcode=0xf5; subopcodeb1_0_7=0x21; addr16 {
+:call addr16 is raw_opcode=0xf5; subopcodeb1_0_5=0x21; addr16 {
   push32(&:4 inst_next);
   call addr16;
 }
 @endif
 
 #	{ 0x000028f4, 0x00003fff, T(ol0), N("sleep"), T(fl) }, /* sleeps while given flag is true */
-:sleep flagbit is raw_opcode=0xf4 ; subopcodeb1_0_7=0x28 ; flagbit {
+:sleep flagbit is raw_opcode=0xf4 ; subopcodeb1_0_5=0x28 ; flagbit {
   # sleeps while the flag is set (an interrupt wakes the core)
   sleep(flagbit);
 }
 
 #	{ 0x000030f4, 0x00003ffe, T(ol0), N("add"), SP, T(is) },
-:add sp, imm8s is raw_opcode=0xf4 ; subopcodeb1_0_7=0x30 ; imm8s & sp {
+:add sp, imm8s is raw_opcode=0xf4 ; subopcodeb1_0_5=0x30 ; imm8s & sp {
   add(sp, sp, imm8s);
 }
-:add sp, imm16s is raw_opcode=0xf5 ; subopcodeb1_0_7=0x30 ; imm16s & sp {
+:add sp, imm16s is raw_opcode=0xf5 ; subopcodeb1_0_5=0x30 ; imm16s & sp {
   add(sp, sp, imm16s);
 }
 
 #	{ 0x000031f4, 0x00003fff, T(ol0), N("bset"), csw, T(fl) },
-:bset csw, flagbit is raw_opcode=0xf4 ; subopcodeb1_0_7=0x31 & csw ; flagbit {
+:bset csw, flagbit is raw_opcode=0xf4 ; subopcodeb1_0_5=0x31 & csw ; flagbit {
   bset(csw, flagbit);
 }
 #	{ 0x000032f4, 0x00003fff, T(ol0), N("bclr"), csw, T(fl) },
-:bclr csw, flagbit is raw_opcode=0xf4 ; subopcodeb1_0_7=0x32 & csw ; flagbit {
+:bclr csw, flagbit is raw_opcode=0xf4 ; subopcodeb1_0_5=0x32 & csw ; flagbit {
   bclr(csw, flagbit);
 }
 #	{ 0x000033f4, 0x00003fff, T(ol0), N("btgl"), csw, T(fl) },
-:btgl csw, flagbit is raw_opcode=0xf4 ; subopcodeb1_0_7=0x33 & csw ; flagbit {
+:btgl csw, flagbit is raw_opcode=0xf4 ; subopcodeb1_0_5=0x33 & csw ; flagbit {
   btgl(csw, flagbit);
 }
 #	{ 0x00003cf4, 0x00003fff, T(ol0), N("cxset"), IMM8, .fmask = F_CRYPT },
 @if defined(CRYPT_EXTENSION)
-:cxset imm8 is raw_opcode=0xf4 ; subopcodeb1_0_7=0x3c ; imm8 {
+:cxset imm8 is raw_opcode=0xf4 ; subopcodeb1_0_5=0x3c ; imm8 {
   cxset(imm8 :1);
 }
 @endif
@@ -688,46 +688,46 @@ mpoplist: is reg1=15 { pop32(r15); pop32(r14); pop32(r13); pop32(r12); pop32(r11
 
 #
 #	{ 0x000000f8, 0x00000fff, OP2B, N("ret"), ENDMARK },
-:ret is raw_opcode=0xf8; subopcode2=0x0 & reg1=0 {
+:ret is raw_opcode=0xf8; subopcode2=0x0 {
   ret();
 }
 
 #	{ 0x000001f8, 0x00000fff, OP2B, N("iret"), ENDMARK },
-:iret is raw_opcode=0xf8; subopcode2=0x1 & reg1=0 {
+:iret is raw_opcode=0xf8; subopcode2=0x1 {
   # pc from the stack, ie0/ie1 (and ie2 on v4+) restored from is0/is1/is2
   local t:4;
   pop32(t);
   csw[16,1] = csw[20,1];
   csw[17,1] = csw[21,1];
-@if FUC_VERSION != "3"
+@if defined(SUPPORT_FUC4P)
   csw[18,1] = csw[22,1];
 @endif
   return [t];
 }
 
 #	{ 0x000002f8, 0x00000fff, OP2B, N("exit"), ENDMARK },
-:exit is raw_opcode=0xf8; subopcode2=0x2 & reg1=0 {
+:exit is raw_opcode=0xf8; subopcode2=0x2 {
   exit();
 #<spin>
   goto inst_start;
 }
 
 #	{ 0x000003f8, 0x00000fff, OP2B, N("xdwait") },
-:xdwait is raw_opcode=0xf8; subopcode2=0x3 & reg1=0 {
+:xdwait is raw_opcode=0xf8; subopcode2=0x3 {
   xdwait();
 }
 
 #	{ 0x000006f8, 0x00000fff, OP2B, U("f8/6") },
-:xdfence is raw_opcode=0xf8; subopcode2=0x6 & reg1=0 {
+:xdfence is raw_opcode=0xf8; subopcode2=0x6 {
   xdfence();
 }
 #	{ 0x000008f8, 0x00000cff, OP2B, N("trap"), STRAP },
-:trap trapnum is raw_opcode=0xf8; subopcode2>=8 & subopcode2<=0xb & subopcode2 & reg1=0 [ trapnum = subopcode2 & 3; ] {
+:trap trapnum is raw_opcode=0xf8; subopcode2>=8 & subopcode2<=0xb & subopcode2 [ trapnum = subopcode2 & 3; ] {
   trap(trapnum:1);
 }
 
 #	{ 0x000007f8, 0x00000fff, OP2B, N("xcwait") },
-:xcwait is raw_opcode=0xf8; subopcode2=0x7 & reg1=0 {
+:xcwait is raw_opcode=0xf8; subopcode2=0x7 {
   xcwait();
 }
 
@@ -793,29 +793,29 @@ mpoplist: is reg1=15 { pop32(r15); pop32(r14); pop32(r13); pop32(r12); pop32(r11
 #	{ 0x000000f9, 0x000000ff, OP2B, OOPS, REG1 },
 #
 #	{ 0x000000fa, 0x000f00ff, OP3B, N("iowr"), IOR, REG2 },
-:iowr "I"^[reg1], reg2 is raw_opcode=0xfa; reg2 & reg1; subopcode3=0 & reg3=0 {
+:iowr "I"^[reg1], reg2 is raw_opcode=0xfa; reg2 & reg1; subopcode3=0 {
   *[io]:4 (reg1) = reg2;
 }
 
 #	{ 0x000100fa, 0x000f00ff, OP3B, N("iowrs"), IOR, REG2, .fmask = F_FUC3P },
 @if defined(SUPPORT_FUC3P)
-:iowrs "I"^[reg1], reg2 is raw_opcode=0xfa; reg2 & reg1; subopcode3=1 & reg3=0 {
+:iowrs "I"^[reg1], reg2 is raw_opcode=0xfa; reg2 & reg1; subopcode3=1 {
   *[io]:4 (reg1) = reg2;
 }
 @endif
 
 #	{ 0x000400fa, 0x000f00ff, OP3B, N("xcld"), REG1, REG2 },
-:xcld reg1, reg2 is raw_opcode=0xFA; reg2 & reg1; subopcode3=0x4 & reg3=0 {
+:xcld reg1, reg2 is raw_opcode=0xFA; reg2 & reg1; subopcode3=0x4 {
   xcld(reg1, reg2);
 }
 
 #	{ 0x000500fa, 0x000f00ff, OP3B, N("xdld"), REG1, REG2 },
-:xdld reg1, reg2 is raw_opcode=0xFA; reg2 & reg1; subopcode3=0x5 & reg3=0 {
+:xdld reg1, reg2 is raw_opcode=0xFA; reg2 & reg1; subopcode3=0x5 {
   xdld(reg1, reg2);
 }
 
 #	{ 0x000600fa, 0x000f00ff, OP3B, N("xdst"), REG1, REG2 },
-:xdst reg1, reg2 is raw_opcode=0xFA; reg2 & reg1; subopcode3=0x6 & reg3=0 {
+:xdst reg1, reg2 is raw_opcode=0xFA; reg2 & reg1; subopcode3=0x6 {
   xdst(reg1, reg2);
 }
 
@@ -824,7 +824,7 @@ mpoplist: is reg1=15 { pop32(r15); pop32(r14); pop32(r13); pop32(r12); pop32(r11
 #	(v6 opcodes with unknown function: envydis flags them as unknown instructions, so they stay
 #	 undecoded here too)
 #	{ 0x000800fa, 0x000f00ff, OP3B, N("setp"), REG2, REG1 },
-:setp reg2, reg1 is raw_opcode=0xFA; reg2 & reg1; subopcode3=0x8 & reg3=0 {
+:setp reg2, reg1 is raw_opcode=0xFA; reg2 & reg1; subopcode3=0x8 {
   packflags(csw);
   local shift = reg1 & 0x1F;
   csw = (csw & ~(1 << shift)) | ((reg2 & 1) << shift);
@@ -836,36 +836,36 @@ mpoplist: is reg1=15 { pop32(r15); pop32(r14); pop32(r13); pop32(r12); pop32(r11
 #	/* Display these in a better way, perhaps? */
 @if defined(SUPPORT_FUC5P)
 #	{ 0x000000fb, 0x000007ff, OP2B, N("mpop"), REG1, .fmask = F_FUC5P },
-:mpop reg1 is raw_opcode=0xFB; subopcodeb1_0_2=0 & b1bit3=0 & reg1 & mpoplist {
+:mpop reg1 is raw_opcode=0xFB; subopcodeb1_0_2=0 & reg1 & mpoplist {
   build mpoplist;
 }
 
 #	{ 0x000001fb, 0x000007ff, OP2B, N("mpopret"), REG1, ENDMARK, .fmask = F_FUC5P },
-:mpopret reg1 is raw_opcode=0xFB; subopcodeb1_0_2=1 & b1bit3=0 & reg1 & mpoplist {
+:mpopret reg1 is raw_opcode=0xFB; subopcodeb1_0_2=1 & reg1 & mpoplist {
   build mpoplist;
   ret();
 }
 
 #	{ 0x000002fb, 0x000007ff, OP4B, N("mpopadd"), REG1, IMM16S, .fmask = F_FUC5P },
-:mpopadd reg1, imm16s is raw_opcode=0xFB; subopcodeb1_0_2=2 & b1bit3=0 & reg1 & mpoplist ; imm16s {
+:mpopadd reg1, imm16s is raw_opcode=0xFB; subopcodeb1_0_2=2 & reg1 & mpoplist ; imm16s {
   build mpoplist;
   sp = sp + imm16s;
 }
 #	{ 0x000003fb, 0x000007ff, OP4B, N("mpopaddret"), REG1, IMM16S, ENDMARK, .fmask = F_FUC5P },
-:mpopaddret reg1, imm16s is raw_opcode=0xFB; subopcodeb1_0_2=3 & b1bit3=0 & reg1 & mpoplist ; imm16s {
+:mpopaddret reg1, imm16s is raw_opcode=0xFB; subopcodeb1_0_2=3 & reg1 & mpoplist ; imm16s {
   build mpoplist;
   sp = sp + imm16s;
   ret();
 }
 
 #	{ 0x000004fb, 0x000007ff, OP3B, N("mpopadd"), REG1, IMM8S, .fmask = F_FUC5P },
-:mpopadd reg1, imm8s is raw_opcode=0xFB; subopcodeb1_0_2=4 & b1bit3=0 & reg1 & mpoplist ; imm8s {
+:mpopadd reg1, imm8s is raw_opcode=0xFB; subopcodeb1_0_2=4 & reg1 & mpoplist ; imm8s {
   build mpoplist;
   sp = sp + imm8s;
 }
 
 #	{ 0x000005fb, 0x000007ff, OP3B, N("mpopaddret"), REG1, IMM8S, ENDMARK, .fmask = F_FUC5P },
-:mpopaddret reg1, imm8s is raw_opcode=0xFB; subopcodeb1_0_2=5 & b1bit3=0 & reg1 & mpoplist ; imm8s {
+:mpopaddret reg1, imm8s is raw_opcode=0xFB; subopcodeb1_0_2=5 & reg1 & mpoplist ; imm8s {
   build mpoplist;
   sp = sp + imm8s;
   ret();
@@ -881,78 +881,78 @@ mpoplist: is reg1=15 { pop32(r15); pop32(r14); pop32(r13); pop32(r12); pop32(r11
 #	{ 0x000000fc, 0x000000ff, OP2B, OOPS, REG1 },
 #
 #	{ 0x000000fd, 0x000f00ff, OP3B, N("mulu"), REG1, REG2 },
-:mulu reg1, reg2 is raw_opcode=0xFD; reg2 & reg1; subopcode3=0x0 & reg3=0 {
+:mulu reg1, reg2 is raw_opcode=0xFD; reg2 & reg1; subopcode3=0x0 {
   mulu(reg1, reg1, reg2);
 }
 
 #	{ 0x000100fd, 0x000f00ff, OP3B, N("muls"), REG1, REG2 },
-:muls reg1, reg2 is raw_opcode=0xFD; reg2 & reg1; subopcode3=0x1 & reg3=0 {
+:muls reg1, reg2 is raw_opcode=0xFD; reg2 & reg1; subopcode3=0x1 {
   muls(reg1, reg1, reg2);
 }
 
 #	{ 0x000200fd, 0x000f00ff, OP3B, N("sext"), REG1, REG2 },
-:sext reg1, reg2 is raw_opcode=0xFD; reg2 & reg1; subopcode3=0x2 & reg3=0 {
+:sext reg1, reg2 is raw_opcode=0xFD; reg2 & reg1; subopcode3=0x2 {
   op_sext(reg1, reg1, reg2);
 }
 #	{ 0x000400fd, 0x000f00ff, OP3B, N("and"), REG1, REG2 },
-:and reg1, reg2 is raw_opcode=0xFD; reg2 & reg1; subopcode3=0x4 & reg3=0 {
+:and reg1, reg2 is raw_opcode=0xFD; reg2 & reg1; subopcode3=0x4 {
   and(reg1, reg1, reg2);
 }
 
 #	{ 0x000500fd, 0x000f00ff, OP3B, N("or"), REG1, REG2 },
-:or reg1, reg2 is raw_opcode=0xFD; reg2 & reg1; subopcode3=0x5 & reg3=0 {
+:or reg1, reg2 is raw_opcode=0xFD; reg2 & reg1; subopcode3=0x5 {
   or(reg1, reg1, reg2);
 }
 
 #	{ 0x000600fd, 0x000f00ff, OP3B, N("xor"), REG1, REG2 },
-:xor reg1, reg2 is raw_opcode=0xFD; reg2 & reg1; subopcode3=0x6 & reg3=0 {
+:xor reg1, reg2 is raw_opcode=0xFD; reg2 & reg1; subopcode3=0x6 {
   xor(reg1, reg1, reg2);
 }
 
 #	{ 0x000900fd, 0x000f00ff, OP3B, N("bset"), REG1, REG2 },
-:bset reg1, reg2 is raw_opcode=0xFD; reg2 & reg1; subopcode3=0x9 & reg3=0 {
+:bset reg1, reg2 is raw_opcode=0xFD; reg2 & reg1; subopcode3=0x9 {
   bset(reg1, (reg2 & 0x1F));
 }
 
 #	{ 0x000a00fd, 0x000f00ff, OP3B, N("bclr"), REG1, REG2 },
-:bclr reg1, reg2 is raw_opcode=0xFD; reg2 & reg1; subopcode3=0xa & reg3=0 {
+:bclr reg1, reg2 is raw_opcode=0xFD; reg2 & reg1; subopcode3=0xa {
   bclr(reg1, (reg2 & 0x1F));
 }
 
 #	{ 0x000b00fd, 0x000f00ff, OP3B, N("btgl"), REG1, REG2 },
-:btgl reg1, reg2 is raw_opcode=0xFD; reg2 & reg1; subopcode3=0xb & reg3=0 {
+:btgl reg1, reg2 is raw_opcode=0xFD; reg2 & reg1; subopcode3=0xb {
   btgl(reg1, (reg2 & 0x1F));
 }
 #	{ 0x000000fd, 0x000000ff, OP3B, OOPS, REG1, REG2 },
 #
 #	{ 0x000000fe, 0x000f00ff, OP3B, N("mov"), SREG2, REG1 },
-:mov sreg2, reg1 is raw_opcode=0xfe; reg1 & sreg2; subopcode3=0x0 & reg3=0 {
+:mov sreg2, reg1 is raw_opcode=0xfe; reg1 & sreg2; subopcode3=0x0 {
   sreg2 = reg1;
   # TODO: unpack csw
 }
 
 #	{ 0x000100fe, 0x000f00ff, OP3B, N("mov"), REG2, SREG1 },
-:mov reg2, sreg1 is raw_opcode=0xfe; sreg1 & reg2; subopcode3=0x1 & reg3=0 {
+:mov reg2, sreg1 is raw_opcode=0xfe; sreg1 & reg2; subopcode3=0x1 {
   # TODO: pack csw
   reg2 = sreg1;
 }
 
 #	{ 0x000200fe, 0x000f00ff, OP3B, N("ptlb"), REG2, REG1, .fmask = F_FUC3P },
 @if defined(SUPPORT_FUC3P)
-:ptlb reg2, reg1 is raw_opcode=0xfe; reg2 & reg1; subopcode3=0x2 & reg3=0 {
+:ptlb reg2, reg1 is raw_opcode=0xfe; reg2 & reg1; subopcode3=0x2 {
   reg2 = ptlb(reg1);
 }
 @endif
 
 #	{ 0x000300fe, 0x000f00ff, OP3B, N("vtlb"), REG2, REG1, .fmask = F_FUC3P },
 @if defined(SUPPORT_FUC3P)
-:vtlb reg2, reg1 is raw_opcode=0xfe; reg2 & reg1; subopcode3=0x3 & reg3=0 {
+:vtlb reg2, reg1 is raw_opcode=0xfe; reg2 & reg1; subopcode3=0x3 {
   reg2 = vtlb(reg1);
 }
 @endif
 
 #	{ 0x000c00fe, 0x000f00ff, OP3B, N("xbit"), REG2, csw, REG1 },
-:xbit reg2, csw, reg1 is raw_opcode=0xfe; reg2 & reg1 & csw; subopcode3=0xc & reg3=0 {
+:xbit reg2, csw, reg1 is raw_opcode=0xfe; reg2 & reg1 & csw; subopcode3=0xc {
   packflags(csw);
   xbit(reg2, csw, reg1);
   unpackflags(csw);

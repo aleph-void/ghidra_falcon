@@ -109,11 +109,9 @@ def report(pairs, show=3, out=sys.stdout):
 
 
 def load(path):
-    out = []
     for line in open(path):
         f = line.rstrip("\n").split(" ", 2)
-        out.append((f[0], int(f[1]), f[2] if len(f) > 2 else ""))
-    return out
+        yield f[0], int(f[1]), f[2] if len(f) > 2 else ""
 
 
 def main():
@@ -121,15 +119,16 @@ def main():
     show = 3
     if "--show" in args:
         i = args.index("--show"); show = int(args[i + 1]); del args[i:i + 2]
-    gh, en = load(args[0]), load(args[1])
-    assert len(gh) == len(en)
     data = open(args[2], "rb").read() if len(args) > 2 else None
-    pairs = []
-    for (a, gl, gt), (_, el, et) in zip(gh, en):
-        lab = a + (" " + data[int(a, 16):int(a, 16) + 6].hex(" ") if data else "")
-        pairs.append((lab, (gl, gt), (el, et)))
+
+    def pairs():
+        # streamed: the full corpus has 17 million slots
+        for (a, gl, gt), (b, el, et) in zip(load(args[0]), load(args[1]), strict=True):
+            assert a == b, (a, b)
+            lab = a + (" " + data[int(a, 16):int(a, 16) + 6].hex(" ") if data else "")
+            yield lab, (gl, gt), (el, et)
     print("slots ", end="")
-    sys.exit(1 if report(pairs, show) else 0)
+    sys.exit(1 if report(pairs(), show) else 0)
 
 
 if __name__ == "__main__":

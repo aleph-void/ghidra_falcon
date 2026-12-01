@@ -18,12 +18,16 @@ The upstream history is kept; every Ghidra-Rare change is a separate commit on t
 
 ## Ghidra-Rare changes
 
-1. **Decoding checked against envydis** for v0, v3, v4, v5 and v6 (every value of the first two
-   bytes with four tails, 50,000 random words): 0 differences. Fixed on the way:
-   - unused bits are checked as envydis checks them (byte 2 high nibble of two-register forms, byte
-     1 high nibble of `ret`/`iret`/`exit`/`xdwait`/`xcwait`, bit 3 of the `mpop` family, byte 4 high
-     nibble of the v5 3-operand immediate forms, the high bits of 16-bit bitfield immediates, the
-     crypto command bits, predicate branches with byte 1 bit 7 set);
+1. **Decoding checked against envydis** for v0, v3, v4, v5 and v6 (every value of the first three
+   bytes, every crypto command, 50,000 random words; 17.2 million slots): 0 differences. Fixed on
+   the way:
+   - bits outside envydis' masks are don't-care, as in envydis (it decodes them and only flags them
+     `[unknown: ...]`): byte 2 high nibble of two-register forms, byte 1 high nibble of `ret`/`iret`/
+     `exit`/`xdwait`/`xdfence`/`xcwait`/`trap`, bit 3 of the `mpop` family, byte 4 high nibble of
+     the v5 3-operand immediate forms, the high bits of 16-bit bitfield immediates, bits 21-23 of
+     `$flags` bit operands and of the indirect crypto commands, bits 14-15 of the `f4`/`f5` forms,
+     the unused crypto command bits (issue [#3](https://github.com/aleph-void/Ghidra-Rare/issues/3);
+     an earlier version pinned them to zero);
    - wrong decodings: `0xcc` is `div` (was `mod`), register `btgl` is subopcode 0xb (was 0xd), `ptlb`
      (was a second `vtlb`), `iords` (was `unkce`), `xdfence` (was `unk_f8_6`), `mpopadd` (two forms
      were named `mpopaddret`), the destination of `not`/`neg`/`mov`/`hswap` in the 0x39 forms, the
@@ -36,7 +40,9 @@ The upstream history is kept; every Ghidra-Rare change is a separate commit on t
      `ie0`..., in `setp`/`xbit`/`sleep`/`bset`/`bclr`/`btgl`), condition names `b`/`e`/`be`/`ae`/`ne`,
      special register names (`tv`, `xcbase`, `xdbase`, `cx`, `cauth`, `xtargets`, `tstatus`, `s2`,
      `s9`, `s10`, `s13`-`s15`, `cauth1`/`xcbase1`/`xdbase1` on v6), `cigfmul`;
-   - F_FUC3P/F_FUC4P instructions limited to the versions that have them.
+   - missing indirect crypto commands `cirnd`, `cichmod`, `cisigcmp`, `cisigclr` (issue #3);
+   - F_FUC3P/F_FUC4P instructions limited to the versions that have them (the `ie2`/`is2` flags
+     on v4+ only: v0 accepted them).
 2. **Languages**: v0, v3 and v6 added (`falcon:LE:32:v0`, `v3`, `v6`); v5 and v6 include the crypto
    coprocessor; the shared spec moved to `base_falcon.sinc` so that the build compiles only the
    language files.
